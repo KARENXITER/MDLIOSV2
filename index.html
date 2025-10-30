@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module Inserter Ios V2</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #1a1a1a;
+            --bg-tertiary: #252525;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --accent: #00d4ff;
+            --accent-hover: #00a8cc;
+            --success: #00ff88;
+            --warning: #ffaa00;
+            --danger: #ff3366;
+            --border: #333333;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            background: linear-gradient(45deg, #0a0a0a 25%, #1a1a1a 25%, #1a1a1a 50%, #0a0a0a 50%, #0a0a0a 75%, #1a1a1a 75%, #1a1a1a);
+            background-size: 20px 20px;
+            animation: bgMove 20s linear infinite;
+            opacity: 0.05;
+        }
+
+        @keyframes bgMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(20px, 20px); }
+        }
+
+        /* Header */
+        header {
+            background: var(--bg-secondary);
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo i {
+            font-size: 2rem;
+            color: var(--accent);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent), var(--success));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .version {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            background: var(--bg-tertiary);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+        }
+
+        /* Main Content */
+        main {
+            flex: 1;
+            max-width: 1200px;
+            width: 100%;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        /* Game Selection */
+        .game-selection {
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .game-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .game-btn {
+            background: var(--bg-secondary);
+            border: 2px solid var(--border);
+            color: var(--text-primary);
+            padding: 1.5rem;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .game-btn:hover::before {
+            left: 100%;
+        }
+
+        .game-btn:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 212, 255, 0.3);
+        }
+
+        .game-btn.active {
+            background: linear-gradient(135deg, var(--bg-tertiary), var(--bg-secondary));
+            border-color: var(--accent);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+        }
+
+        .game-btn i {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            display: block;
+            color: var(--accent);
+        }
+
+        /* File Upload Section */
+        .file-upload-section {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border);
+        }
+
+        .upload-container {
+            position: relative;
+        }
+
+        .upload-area {
+            border: 2px dashed var(--border);
+            border-radius: 8px;
+            padding: 3rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            background: var(--bg-tertiary);
+        }
+
+        .upload-area:hover {
+            border-color: var(--accent);
+            background: rgba(0, 212, 255, 0.05);
+        }
+
+        .upload-area.dragover {
+            border-color: var(--success);
+            background: rgba(0, 255, 136, 0.1);
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            color: var(--accent);
+            margin-bottom: 1rem;
+        }
+
+        .file-input {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+            z-index: 2;
+        }
+
+        .upload-btn {
+            background: var(--accent);
+            color: var(--bg-primary);
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .upload-btn:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+        }
+
+        .file-list {
+            margin-top: 1.5rem;
+        }
+
+        .file-item {
+            background: var(--bg-tertiary);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .file-icon {
+            color: var(--success);
+        }
+
+        .file-name {
+            font-weight: 500;
+            word-break: break-all;
+        }
+
+        .file-size {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .remove-file {
+            background: none;
+            border: none;
+            color: var(--danger);
+            cursor: pointer;
+            font-size: 1.25rem;
+            transition: transform 0.2s;
+            flex-shrink: 0;
+        }
+
+        .remove-file:hover {
+            transform: scale(1.2);
+        }
+
+        /* Action Button */
+        .action-section {
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .inject-btn {
+            background: linear-gradient(135deg, var(--accent), var(--success));
+            color: var(--bg-primary);
+            border: none;
+            padding: 1rem 3rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .inject-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .inject-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .inject-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.5);
+        }
+
+        .inject-btn:disabled {
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Status Messages */
+        .status-message {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            animation: slideInRight 0.3s ease;
+            z-index: 1000;
+            max-width: 300px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .status-success {
+            background: var(--success);
+            color: var(--bg-primary);
+        }
+
+        .status-error {
+            background: var(--danger);
+        }
+
+        .status-warning {
+            background: var(--warning);
+            color: var(--bg-primary);
+        }
+
+        /* Settings Panel */
+        .settings-panel {
+            position: fixed;
+            right: -300px;
+            top: 0;
+            width: 300px;
+            height: 100vh;
+            background: var(--bg-secondary);
+            border-left: 1px solid var(--border);
+            padding: 2rem;
+            transition: right 0.3s ease;
+            z-index: 200;
+            overflow-y: auto;
+        }
+
+        .settings-panel.open {
+            right: 0;
+        }
+
+        .settings-toggle {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            background: var(--accent);
+            color: var(--bg-primary);
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.25rem;
+            box-shadow: 0 4px 15px rgba(0, 212, 255, 0.5);
+            transition: all 0.3s ease;
+            z-index: 199;
+        }
+
+        .settings-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        .setting-item {
+            margin-bottom: 1.5rem;
+        }
+
+        .setting-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .setting-input {
+            width: 100%;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 0.5rem;
+            border-radius: 4px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--bg-tertiary);
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--accent);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .game-buttons {
+                grid-template-columns: 1fr;
+            }
+
+            .inject-btn {
+                width: 100%;
+            }
+
+            .upload-area {
+                padding: 2rem;
+            }
+
+            .status-message {
+                right: 10px;
+                left: 10px;
+                max-width: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation"></div>
+
+    <header>
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-microchip"></i>
+                <h1>Module Inserter Ios V2</h1>
+            </div>
+            <div class="version">Version 2.0.1</div>
+        </div>
+    </header>
+
+    <main>
+        <section class="game-selection">
+            <h2 class="section-title">
+                <i class="fas fa-gamepad"></i>
+                Select Game
+            </h2>
+            <div class="game-buttons">
+                <button class="game-btn" data-game="freefire">
+                    <i class="fas fa-fire"></i>
+                    <div>FREE FIRE</div>
+                </button>
+                <button class="game-btn" data-game="freefiremax">
+                    <i class="fas fa-fire-flame-curved"></i>
+                    <div>FREE FIRE MAX</div>
+                </button>
+                <button class="game-btn" data-game="uuid">
+                    <i class="fas fa-fingerprint"></i>
+                    <div>UUID FREE FIRE</div>
+                </button>
+            </div>
+        </section>
+
+        <section class="file-upload-section">
+            <h2 class="section-title">
+                <i class="fas fa-file-upload"></i>
+                Upload Module Files
+            </h2>
+            <div class="upload-container">
+                <div class="upload-area" id="uploadArea">
+                    <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                    <p>Drag and drop files here</p>
+                    <p style="color: var(--text-secondary); font-size: 0.875rem; margin-top: 0.5rem;">
+                        Only Supported .mdl File Type / Buy Module On @27karentzy
+                    </p>
+                    <input type="file" class="file-input" id="fileInput" multiple>
+                </div>
+                <button class="upload-btn" id="uploadBtn" type="button">
+                    <i class="fas fa-folder-open"></i>
+                    Browse Files
+                </button>
+            </div>
+            <div class="file-list" id="fileList"></div>
+        </section>
+
+        <section class="action-section">
+            <button class="inject-btn" id="injectBtn" type="button">
+                <i class="fas fa-syringe"></i>
+                Inject to Game
+            </button>
+        </section>
+    </main>
+
+    <button class="settings-toggle" id="settingsToggle" type="button">
+        <i class="fas fa-cog"></i>
+    </button>
+
+    <div class="settings-panel" id="settingsPanel">
+        <h3 style="margin-bottom: 1.5rem;">Settings</h3>
+        
+        <div class="setting-item">
+            <label class="setting-label">Auto-inject on startup</label>
+            <label class="toggle-switch">
+                <input type="checkbox" id="autoInject">
+                <span class="slider"></span>
+            </label>
+        </div>
+
+        <div class="setting-item">
+            <label class="setting-label">Debug mode</label>
+            <label class="toggle-switch">
+                <input type="checkbox" id="debugMode">
+                <span class="slider"></span>
+            </label>
+        </div>
+
+        <div class="setting-item">
+            <label class="setting-label">Injection delay (ms)</label>
+            <input type="number" class="setting-input" id="injectionDelay" value="1000" min="0" max="10000">
+        </div>
+
+        <div class="setting-item">
+            <label class="setting-label">Log level</label>
+            <select class="setting-input" id="logLevel">
+                <option value="error">Error</option>
+                <option value="warning">Warning</option>
+                <option value="info" selected>Info</option>
+                <option value="debug">Debug</option>
+            </select>
+        </div>
+
+        <div class="setting-item">
+            <button class="inject-btn" style="width: 100%; padding: 0.75rem; font-size: 1rem;" type="button" onclick="clearSettings()">
+                Reset Settings
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Local Storage Management
+        class StorageManager {
+            constructor() {
+                this.storage = window.localStorage;
+                this.loadSettings();
+            }
+
+            loadSettings() {
+                try {
+                    const settings = {
+                        selectedGame: this.get('selectedGame') || null,
+                        autoInject: this.get('autoInject') === 'true',
+                        debugMode: this.get('debugMode') === 'true',
+                        injectionDelay: parseInt(this.get('injectionDelay')) || 1000,
+                        logLevel: this.get('logLevel') || 'info',
+                        uploadedFiles: JSON.parse(this.get('uploadedFiles') || '[]')
+                    };
+
+                    // Apply settings
+                    if (settings.selectedGame) {
+                        const gameBtn = document.querySelector(`[data-game="${settings.selectedGame}"]`);
+                        if (gameBtn) gameBtn.classList.add('active');
+                    }
+                    
+                    const autoInjectEl = document.getElementById('autoInject');
+                    if (autoInjectEl) autoInjectEl.checked = settings.autoInject;
+                    
+                    const debugModeEl = document.getElementById('debugMode');
+                    if (debugModeEl) debugModeEl.checked = settings.debugMode;
+                    
+                    const injectionDelayEl = document.getElementById('injectionDelay');
+                    if (injectionDelayEl) injectionDelayEl.value = settings.injectionDelay;
+                    
+                    const logLevelEl = document.getElementById('logLevel');
+                    if (logLevelEl) logLevelEl.value = settings.logLevel;
+
+                    // Restore uploaded files
+                    settings.uploadedFiles.forEach(file => {
+                        addFileToList(file);
+                    });
+
+                    this.settings = settings;
+                } catch (error) {
+                    console.error('Error loading settings:', error);
+                    this.settings = {
+                        selectedGame: null,
+                        autoInject: false,
+                        debugMode: false,
+                        injectionDelay: 1000,
+                        logLevel: 'info',
+                        uploadedFiles: []
+                    };
+                }
+            }
+
+            saveSettings() {
+                try {
+                    this.set('selectedGame', this.settings.selectedGame);
+                    this.set('autoInject', this.settings.autoInject);
+                    this.set('debugMode', this.settings.debugMode);
+                    this.set('injectionDelay', this.settings.injectionDelay);
+                    this.set('logLevel', this.settings.logLevel);
+                    this.set('uploadedFiles', JSON.stringify(this.settings.uploadedFiles));
+                } catch (error) {
+                    console.error('Error saving settings:', error);
+                    showStatus('Failed to save settings', 'error');
+                }
+            }
+
+            get(key) {
+                try {
+                    return this.storage.getItem(`moduleInserter_${key}`);
+                } catch (error) {
+                    console.error('Error getting storage item:', error);
+                    return null;
+                }
+            }
+
+            set(key, value) {
+                try {
+                    this.storage.setItem(`moduleInserter_${key}`, value);
+                } catch (error) {
+                    console.error('Error setting storage item:', error);
+                }
+            }
+
+            remove(key) {
+                try {
+                    this.storage.removeItem(`moduleInserter_${key}`);
+                } catch (error) {
+                    console.error('Error removing storage item:', error);
+                }
+            }
+
+            clear() {
+                try {
+                    Object.keys(this.storage).forEach(key => {
+                        if (key.startsWith('moduleInserter_')) {
+                            this.storage.removeItem(key);
+                        }
+                    });
+                } catch (error) {
+                    console.error('Error clearing storage:', error);
+                }
+            }
+        }
+
+        // Initialize storage manager
+        let storage;
+        try {
+            storage = new StorageManager();
+        } catch (error) {
+            console.error('Failed to initialize storage:', error);
+            showStatus('Storage initialization failed', 'error');
+        }
+
+        // Game selection
+        document.querySelectorAll('.game-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                try {
+                    document.querySelectorAll('.game-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    storage.settings.selectedGame = this.dataset.game;
+                    storage.saveSettings();
+                    checkInjectButton();
+                    showStatus(`Selected: ${this.textContent.trim()}`, 'success');
+                } catch (error) {
+                    console.error('Game selection error:', error);
+                    showStatus('Failed to select game', 'error');
+                }
+            });
+        });
+
+        // File upload
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const fileList = document.getElementById('fileList');
+        const uploadBtn = document.getElementById('uploadBtn');
+
+        // Browse button click handler
+        if (uploadBtn) {
+            uploadBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (fileInput) {
+                    fileInput.click();
+                }
+            });
+        }
+
+        // File input change handler
+        if (fileInput) {
+            fileInput.addEventListener('change', (e) => {
+                try {
+                    handleFiles(e.target.files);
+                    // Reset file input to allow re-selection of the same file
+                    fileInput.value = '';
+                } catch (error) {
+                    console.error('File input error:', error);
+                    showStatus('Failed to process files', 'error');
+                }
+            });
+        }
+
+        // Drag and drop handlers
+        if (uploadArea) {
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                uploadArea.classList.add('dragover');
+            });
+
+            uploadArea.addEventListener('dragleave', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                uploadArea.classList.remove('dragover');
+            });
+
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                uploadArea.classList.remove('dragover');
+                try {
+                    handleFiles(e.dataTransfer.files);
+                } catch (error) {
+                    console.error('Drop error:', error);
+                    showStatus('Failed to process dropped files', 'error');
+                }
+            });
+        }
+
+        function handleFiles(files) {
+            if (!files || files.length === 0) return;
+            
+            try {
+                Array.from(files).forEach(file => {
+                    if (file && file.name) {
+                        const fileData = {
+                            name: file.name,
+                            size: formatFileSize(file.size),
+                            type: file.type || 'unknown',
+                            lastModified: file.lastModified
+                        };
+                        storage.settings.uploadedFiles.push(fileData);
+                        addFileToList(fileData);
+                    }
+                });
+                storage.saveSettings();
+                checkInjectButton();
+                showStatus(`${files.length} file(s) uploaded`, 'success');
+            } catch (error) {
+                console.error('Handle files error:', error);
+                showStatus('Failed to handle files', 'error');
+            }
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function addFileToList(fileData) {
+            if (!fileData || !fileData.name) return;
+            
+            try {
+                const fileItem = document.createElement('div');
+                fileItem.className = 'file-item';
+                fileItem.innerHTML = `
+                    <div class="file-info">
+                        <i class="fas fa-file file-icon"></i>
+                        <div>
+                            <div class="file-name">${escapeHtml(fileData.name)}</div>
+                            <div class="file-size">${fileData.size}</div>
+                        </div>
+                    </div>
+                    <button class="remove-file" type="button" onclick="removeFile('${escapeHtml(fileData.name)}')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                `;
+                if (fileList) {
+                    fileList.appendChild(fileItem);
+                }
+            } catch (error) {
+                console.error('Add file to list error:', error);
+            }
+        }
+
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+
+        function removeFile(fileName) {
+            try {
+                storage.settings.uploadedFiles = storage.settings.uploadedFiles.filter(f => f.name !== fileName);
+                storage.saveSettings();
+                if (fileList) {
+                    fileList.innerHTML = '';
+                    storage.settings.uploadedFiles.forEach(file => addFileToList(file));
+                }
+                checkInjectButton();
+                showStatus('File removed', 'warning');
+            } catch (error) {
+                console.error('Remove file error:', error);
+                showStatus('Failed to remove file', 'error');
+            }
+        }
+
+        function checkInjectButton() {
+            try {
+                const injectBtn = document.getElementById('injectBtn');
+                if (!injectBtn) return;
+                
+                const hasGame = storage.settings.selectedGame !== null;
+                const hasFiles = storage.settings.uploadedFiles.length > 0;
+                injectBtn.disabled = !(hasGame && hasFiles);
+            } catch (error) {
+                console.error('Check inject button error:', error);
+            }
+        }
+
+        // Inject button
+        const injectBtn = document.getElementById('injectBtn');
+        if (injectBtn) {
+            injectBtn.addEventListener('click', async function() {
+                if (this.disabled) return;
+
+                try {
+                    this.disabled = true;
+                    this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Injecting...';
+
+                    // Simulate injection process
+                    const delay = storage.settings.injectionDelay || 1000;
+                    
+                    await new Promise(resolve => setTimeout(resolve, delay / 2));
+                    showStatus('Preparing injection...', 'info');
+                    
+                    await new Promise(resolve => setTimeout(resolve, delay / 2));
+                    
+                    // Simulate success
+                    const success = Math.random() > 0.2; // 80% success rate
+                    
+                    if (success) {
+                        showStatus('Injection successful!', 'success');
+                        if (storage.settings.debugMode) {
+                            showStatus('Debug: Module loaded at 0x7FF...', 'info');
+                        }
+                    } else {
+                        showStatus('Injection failed. Please try again.', 'error');
+                    }
+
+                    this.innerHTML = '<i class="fas fa-syringe"></i> Inject to Game';
+                    this.disabled = false;
+                } catch (error) {
+                    console.error('Injection error:', error);
+                    showStatus('Injection process failed', 'error');
+                    this.innerHTML = '<i class="fas fa-syringe"></i> Inject to Game';
+                    this.disabled = false;
+                }
+            });
+        }
+
+        // Settings panel
+        const settingsToggle = document.getElementById('settingsToggle');
+        const settingsPanel = document.getElementById('settingsPanel');
+
+        if (settingsToggle && settingsPanel) {
+            settingsToggle.addEventListener('click', () => {
+                settingsPanel.classList.toggle('open');
+            });
+        }
+
+        // Settings inputs
+        const autoInjectEl = document.getElementById('autoInject');
+        if (autoInjectEl) {
+            autoInjectEl.addEventListener('change', (e) => {
+                try {
+                    storage.settings.autoInject = e.target.checked;
+                    storage.saveSettings();
+                } catch (error) {
+                    console.error('Auto inject setting error:', error);
+                }
+            });
+        }
+
+        const debugModeEl = document.getElementById('debugMode');
+        if (debugModeEl) {
+            debugModeEl.addEventListener('change', (e) => {
+                try {
+                    storage.settings.debugMode = e.target.checked;
+                    storage.saveSettings();
+                } catch (error) {
+                    console.error('Debug mode setting error:', error);
+                }
+            });
+        }
+
+        const injectionDelayEl = document.getElementById('injectionDelay');
+        if (injectionDelayEl) {
+            injectionDelayEl.addEventListener('change', (e) => {
+                try {
+                    const value = parseInt(e.target.value);
+                    if (!isNaN(value) && value >= 0 && value <= 10000) {
+                        storage.settings.injectionDelay = value;
+                        storage.saveSettings();
+                    }
+                } catch (error) {
+                    console.error('Injection delay setting error:', error);
+                }
+            });
+        }
+
+        const logLevelEl = document.getElementById('logLevel');
+        if (logLevelEl) {
+            logLevelEl.addEventListener('change', (e) => {
+                try {
+                    storage.settings.logLevel = e.target.value;
+                    storage.saveSettings();
+                } catch (error) {
+                    console.error('Log level setting error:', error);
+                }
+            });
+        }
+
+        // Status messages
+        function showStatus(message, type) {
+            try {
+                const statusDiv = document.createElement('div');
+                statusDiv.className = `status-message status-${type}`;
+                statusDiv.textContent = message;
+                document.body.appendChild(statusDiv);
+
+                setTimeout(() => {
+                    statusDiv.style.animation = 'slideInRight 0.3s ease reverse';
+                    setTimeout(() => {
+                        if (statusDiv.parentNode) {
+                            statusDiv.remove();
+                        }
+                    }, 300);
+                }, 3000);
+            } catch (error) {
+                console.error('Show status error:', error);
+            }
+        }
+
+        // Clear settings
+        function clearSettings() {
+            try {
+                if (confirm('Are you sure you want to reset all settings?')) {
+                    storage.clear();
+                    location.reload();
+                }
+            } catch (error) {
+                console.error('Clear settings error:', error);
+                showStatus('Failed to clear settings', 'error');
+            }
+        }
+
+        // Auto-inject on startup if enabled
+        try {
+            if (storage.settings.autoInject && storage.settings.selectedGame && storage.settings.uploadedFiles.length > 0) {
+                setTimeout(() => {
+                    showStatus('Auto-injecting modules...', 'info');
+                    if (injectBtn) {
+                        injectBtn.click();
+                    }
+                }, 1000);
+            }
+        } catch (error) {
+            console.error('Auto-inject error:', error);
+        }
+
+        // Initialize
+        checkInjectButton();
+
+        // Prevent default drag behaviors on the document
+        document.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+        });
+
+        document.addEventListener('drop', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+        });
+    </script>
+</body>
+</html>
